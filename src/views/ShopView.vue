@@ -5,7 +5,7 @@ const router = useRouter();
 const shopUrl = 'https://' + 'www.matanzasriverkeeper.org/store';
 
 const closeView = () => {
-  router.push({ name: 'weather' });
+  router.push({ name: 'forecast' });
 };
 </script>
 

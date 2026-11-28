@@ -26,7 +26,13 @@ export const useTidesStore = defineStore('tidesStore', () => {
   const STATION_ID = '8720651'; // Matanzas River at Route 206
   const DATUM = 'NAVD';
 
-  // Parses NOAA timestamp "yyyy-MM-dd HH:mm" safely across Safari/Chrome on iOS
+  const formatNoaaDate = (d: Date): string => {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}${mm}${dd}`;
+  };
+
   const parseNoaaTimestamp = (tStr: string): Date => {
     const parts = tStr.split(' ');
     const datePart = parts.at(0) ?? '';
@@ -49,7 +55,12 @@ export const useTidesStore = defineStore('tidesStore', () => {
     isLoading.value = true;
     error.value = null;
 
+    const today = new Date();
+    const eightDaysLater = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
+
     const params = new URLSearchParams({
+      begin_date: formatNoaaDate(today),
+      end_date: formatNoaaDate(eightDaysLater),
       station: STATION_ID,
       product: 'predictions',
       datum: DATUM,
@@ -57,17 +68,16 @@ export const useTidesStore = defineStore('tidesStore', () => {
       interval: 'hilo',
       units: 'english',
       application: 'Matanzas_WebApp',
-      format: 'json',
-      date: 'today',
-      range: '168'
+      format: 'json'
     });
 
-    const url = `/noaa/api/prod/datagetter?${params.toString()}`;
+    const noaaBase = 'https://' + 'api.tidesandcurrents.noaa.gov/api/prod/datagetter?';
+    const url = noaaBase + params.toString();
 
     try {
       const response = await fetch(url);
       if (!response.ok) {
-        throw new Error(`NOAA API Error: ${response.statusText}`);
+        throw new Error(`NOAA API Error (${response.status})`);
       }
 
       const data = await response.json();
@@ -76,11 +86,10 @@ export const useTidesStore = defineStore('tidesStore', () => {
         throw new Error(data.error.message || 'NOAA returned an error.');
       }
 
-      if (!Array.isArray(data.predictions)) {
+      if (!Array.isArray(data.predictions) || data.predictions.length === 0) {
         throw new Error('No tidal prediction data returned.');
       }
 
-      // Group predictions by local calendar date
       const groupsMap = new Map<string, TideDayGroup>();
 
       data.predictions.forEach((item: any, idx: number) => {
@@ -130,7 +139,6 @@ export const useTidesStore = defineStore('tidesStore', () => {
         minute: '2-digit'
       });
 
-      // Cache successful tide predictions for offline/fallback use
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           groups: dailyGroups.value,
@@ -140,7 +148,6 @@ export const useTidesStore = defineStore('tidesStore', () => {
         // Ignore storage errors
       }
     } catch (err: any) {
-      // Load cached predictions if offline or network fails
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) {

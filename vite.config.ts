@@ -8,6 +8,8 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
+      clientsClaim: true,
+      skipWaiting: true,
       includeAssets: ['MatanzasRiverkeeper.png', 'matanzas-weatherstation-2.jpg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Matanzas Riverkeeper Conditions',
@@ -55,7 +57,7 @@ export default defineConfig({
         ]
       },
       devOptions: {
-        enabled: true
+        enabled: false
       }
     }),
     {

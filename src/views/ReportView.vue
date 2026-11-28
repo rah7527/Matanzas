@@ -7,8 +7,9 @@ const reportUrl = 'https://survey123.arcgis.com/share/6aeefc813ace4f76b055077f5d
 const isLoading = ref(true);
 
 const closeView = () => {
-  router.push({ name: 'weather' });
+  router.push({ name: 'forecast' });
 };
+
 </script>
 
 <template>

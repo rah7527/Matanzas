@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router';
+import { RouterLink, RouterView, useRoute } from 'vue-router';
+
+const route = useRoute();
 </script>
 
 <template>
   <div class="app-shell">
-    <!-- Persistent Top Brand Header (Inline SVG - Never Breaks) -->
-    <header class="app-header">
-      <!-- Persistent Top Brand Header -->
     <header class="app-header">
       <img
         src="/MatanzasRiverkeeper.jpg"
@@ -14,31 +13,42 @@ import { RouterLink, RouterView } from 'vue-router';
         class="brand-logo"
       />
     </header>
-    </header>
 
     <main class="page-content">
       <RouterView />
     </main>
 
-    <!-- Persistent Bottom Navigation Bar -->
     <nav class="bottom-nav">
-      <RouterLink :to="{ name: 'weather' }" class="nav-item">
-        <span class="nav-icon">🌦️</span>
-        <span class="nav-label">Weather</span>
+      <RouterLink
+        to="/"
+        class="nav-item"
+        :class="{ active: route.path === '/' }"
+      >
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Forecast</span>
       </RouterLink>
-      <RouterLink :to="{ name: 'tides' }" class="nav-item">
+
+      <RouterLink to="/weather" class="nav-item" active-class="active">
+        <span class="nav-icon">🌤️</span>
+        <span class="nav-label">Current Conditions</span>
+      </RouterLink>
+
+      <RouterLink to="/tides" class="nav-item" active-class="active">
         <span class="nav-icon">🌊</span>
         <span class="nav-label">Tides</span>
       </RouterLink>
-      <RouterLink :to="{ name: 'external-one' }" class="nav-item">
-        <span class="nav-icon">💬</span>
+
+      <RouterLink to="/report" class="nav-item" active-class="active">
+        <span class="nav-icon">📢</span>
         <span class="nav-label">Report</span>
       </RouterLink>
-      <RouterLink :to="{ name: 'external-two' }" class="nav-item">
+
+      <RouterLink to="/shop" class="nav-item" active-class="active">
         <span class="nav-icon">🛒</span>
         <span class="nav-label">Shop</span>
       </RouterLink>
-      <RouterLink :to="{ name: 'about' }" class="nav-item">
+
+      <RouterLink to="/about" class="nav-item" active-class="active">
         <span class="nav-icon">ℹ️</span>
         <span class="nav-label">About</span>
       </RouterLink>
@@ -47,23 +57,40 @@ import { RouterLink, RouterView } from 'vue-router';
 </template>
 
 <style>
-html, body {
-  margin: 0;
-  padding: 0;
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  overflow: hidden !important;
+  display: block !important;
   background-color: #f5f7fa;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  overflow-x: hidden;
 }
 </style>
 
 <style scoped>
 .app-shell {
-  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #f5f7fa;
 }
 
 .app-header {
+  flex: 0 0 auto;
   background: #ffffff;
   border-bottom: 1px solid #e8e8e8;
   padding-top: calc(10px + env(safe-area-inset-top));
@@ -73,9 +100,7 @@ html, body {
   display: flex;
   justify-content: center;
   align-items: center;
-  position: sticky;
-  top: 0;
-  z-index: 999;
+  z-index: 1000;
 }
 
 .brand-logo {
@@ -86,15 +111,16 @@ html, body {
 }
 
 .page-content {
-  flex: 1;
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 16px;
 }
 
 .bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  flex: 0 0 auto;
   background: #ffffff;
   border-top: 1px solid #e8e8e8;
   display: flex;
@@ -121,13 +147,14 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.nav-icon {
-  font-size: 20px;
-  line-height: 1;
-}
-
+.nav-item.active,
 .nav-item.router-link-exact-active {
   color: #1890ff;
   font-weight: 700;
+}
+
+.nav-icon {
+  font-size: 20px;
+  line-height: 1;
 }
 </style>

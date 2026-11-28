@@ -13,8 +13,8 @@ onMounted(() => {
   <div class="tides-page">
     <header class="tides-header">
       <div class="header-text">
-        <h2>Tidal Predictions</h2>
-        <p class="station-sub">Matanzas River at Route 206 (NOAA 8720651)</p>
+        <h2>NAVD88 Tidal Predictions</h2>
+        <p class="station-sub">Matanzas River at Route 206 Bridge</p>
       </div>
       <button
         @click="tidesStore.fetchTidePredictions"
@@ -26,7 +26,7 @@ onMounted(() => {
     </header>
 
     <div v-if="tidesStore.isLoading && tidesStore.dailyGroups.length === 0" class="status-message">
-      ⏳ Fetching 7-day NOAA tide predictions...
+      ⏳ Fetching NOAA tide predictions...
     </div>
 
     <div v-else-if="tidesStore.error && tidesStore.dailyGroups.length === 0" class="status-message error">

@@ -1,13 +1,18 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import WeatherView from '@/views/WeatherView.vue';
+import ForecastView from '@/views/ForecastView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
       path: '/',
+      name: 'forecast',
+      component: ForecastView
+    },
+    {
+      path: '/weather',
       name: 'weather',
-      component: WeatherView
+      component: () => import('@/views/WeatherView.vue')
     },
     {
       path: '/tides',
@@ -15,13 +20,13 @@ const router = createRouter({
       component: () => import('@/views/TidesView.vue')
     },
     {
-      path: '/page-one',
-      name: 'external-one',
+      path: '/report',
+      name: 'report',
       component: () => import('@/views/ReportView.vue')
     },
     {
-      path: '/page-two',
-      name: 'external-two',
+      path: '/shop',
+      name: 'shop',
       component: () => import('@/views/ShopView.vue')
     },
     {

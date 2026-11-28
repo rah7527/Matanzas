@@ -16,7 +16,6 @@ const currentYear = computed(() => {
   return new Date().getFullYear();
 });
 
-// Ensure date formats cleanly even if an older cached object didn't have formattedDate yet
 const formattedPostDate = computed(() => {
   const obs = weatherStore.latestObservation;
   if (!obs) return '';
@@ -51,7 +50,13 @@ const windSpeedAvgMph = computed(() => {
   if (!obs || obs.windSpeedAvg === null || obs.windSpeedAvg === undefined) return '--';
   return (obs.windSpeedAvg * 2.23694).toFixed(1);
 });
-// Convert wind direction degrees (0-360) into a 16-point compass direction (±11.25° per sector)
+
+const windSpeedMaxMph = computed(() => {
+  const obs = weatherStore.latestObservation;
+  if (!obs || obs.windSpeedMax === null || obs.windSpeedMax === undefined) return null;
+  return (obs.windSpeedMax * 2.23694).toFixed(1);
+});
+
 const windCompassDirection = computed(() => {
   const obs = weatherStore.latestObservation;
   if (!obs || obs.windDirectionAvg === null || obs.windDirectionAvg === undefined) return '';
@@ -63,7 +68,6 @@ const windCompassDirection = computed(() => {
     'W', 'WNW', 'NW', 'NNW'
   ];
 
-  // Normalize negative or >360 angles safely, then shift by +11.25° so each 22.5° bin centers on its bearing
   const normalized = ((obs.windDirectionAvg % 360) + 360) % 360;
   const index = Math.floor(((normalized + 11.25) % 360) / 22.5);
 
@@ -77,8 +81,8 @@ const windCompassDirection = computed(() => {
       <div class="header-left">
         <h2>Current Conditions</h2>
       </div>
-      <button 
-        @click="weatherStore.fetchSenseStreamData" 
+      <button
+        @click="weatherStore.fetchSenseStreamData"
         :disabled="weatherStore.isLoading"
         class="btn-refresh"
       >
@@ -87,7 +91,7 @@ const windCompassDirection = computed(() => {
     </header>
 
     <div v-if="weatherStore.isLoading && !weatherStore.latestObservation" class="status-message">
-      ⏳ Fetching latest 5-minute reading...
+      ⏳ Fetching latest reading...
     </div>
     <div v-else-if="weatherStore.error && !weatherStore.latestObservation" class="status-message error">
       ⚠️ {{ weatherStore.error }}
@@ -99,7 +103,7 @@ const windCompassDirection = computed(() => {
     <div v-else class="latest-container">
       <div class="latest-banner" :class="{ fallback: weatherStore.isFallbackData }">
         <span>
-          🕒 {{ weatherStore.isFallbackData ? 'Last Reading:' : 'Latest Post:' }} 
+          🕒 {{ weatherStore.isFallbackData ? 'Last Reading:' : 'Latest Post:' }}
           <strong>{{ formattedPostDate }} {{ weatherStore.latestObservation.formattedTime }}</strong>
         </span>
         <span v-if="weatherStore.isFallbackData" class="fallback-badge">LAST GOOD</span>
@@ -124,46 +128,28 @@ const windCompassDirection = computed(() => {
           </div>
           <div class="col-extra"></div>
         </div>
- <!-- Row 3: Barometer + Bold Rising/Falling/Steady SVG Arrow -->
+
+                <!-- Row 3: Barometer + Rising/Steady/Falling Text -->
         <div class="metric-row">
           <div class="col-primary">
             <span class="metric-label">Barometer:</span>
             <strong class="metric-value">{{ barometerInches }} in</strong>
           </div>
           <div class="col-extra">
-            <!-- Rising Arrow -->
-            <svg
-              v-if="weatherStore.barometerTrend === 'up'"
-              class="trend-icon up"
-              viewBox="0 0 24 24"
-              aria-label="Barometer Rising"
-            >
-              <path d="M12 19V5M5 12l7-7 7 7" />
-            </svg>
-
-            <!-- Falling Arrow -->
-            <svg
-              v-else-if="weatherStore.barometerTrend === 'down'"
-              class="trend-icon down"
-              viewBox="0 0 24 24"
-              aria-label="Barometer Falling"
-            >
-              <path d="M12 5v14M5 12l7 7 7-7" />
-            </svg>
-
-            <!-- Steady Horizontal Double-Headed Arrow -->
-            <svg
-              v-else-if="weatherStore.barometerTrend === 'steady'"
-              class="trend-icon steady"
-              viewBox="0 0 24 24"
-              aria-label="Barometer Steady"
-            >
-              <path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" />
-            </svg>
+            <span v-if="weatherStore.barometerTrend === 'up'" class="baro-status rising">
+              Rising
+            </span>
+            <span v-else-if="weatherStore.barometerTrend === 'steady'" class="baro-status steady">
+              Steady
+            </span>
+            <span v-else-if="weatherStore.barometerTrend === 'down'" class="baro-status falling">
+              Falling
+            </span>
           </div>
         </div>
 
-       <!-- Row 4: Water Level + Incoming/Outgoing Tide -->
+
+        <!-- Row 4: Water Level + Incoming/Outgoing Tide -->
         <div class="metric-row">
           <div class="col-primary">
             <span class="metric-label">Water Level:</span>
@@ -206,16 +192,20 @@ const windCompassDirection = computed(() => {
           <div class="col-extra"></div>
         </div>
 
-        <!-- Row 8: Wind Speed -->
+        <!-- Row 8: Wind Speed + Wind Gusts -->
         <div class="metric-row">
           <div class="col-primary">
             <span class="metric-label">Wind Speed:</span>
             <strong class="metric-value">{{ windSpeedAvgMph }} mph</strong>
           </div>
-          <div class="col-extra"></div>
+          <div class="col-extra">
+            <span v-if="windSpeedMaxMph !== null" class="gust-label">
+              Gusts {{ windSpeedMaxMph }} mph
+            </span>
+          </div>
         </div>
 
-         <!-- Row 9: Wind Direction + 16-Point Compass Bearing -->
+        <!-- Row 9: Wind Direction + 16-Point Compass Bearing -->
         <div class="metric-row">
           <div class="col-primary">
             <span class="metric-label">Wind Direction:</span>
@@ -231,7 +221,6 @@ const windCompassDirection = computed(() => {
     </div>
   </div>
 </template>
-
 <style scoped>
 .weather-page {
   max-width: 700px;
@@ -263,7 +252,6 @@ const windCompassDirection = computed(() => {
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  appearance: none;
 }
 .btn-refresh:disabled {
   background: #91d5ff;
@@ -327,16 +315,15 @@ const windCompassDirection = computed(() => {
   box-sizing: border-box;
 }
 
-/* Two-Column Grid Row: Primary Metric (Left) + Secondary/Trend Column (Right) */
 .metric-row {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1.35fr 1fr;
   align-items: center;
   font-size: 15px;
   color: #595959;
   padding: 10px 0;
   border-bottom: 1px dashed #f0f0f0;
-  gap: 12px;
+  gap: 16px;
 }
 .metric-row:last-child {
   border-bottom: none;
@@ -356,48 +343,56 @@ const windCompassDirection = computed(() => {
 
 .col-extra {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
+  padding-left: 12px;
   min-height: 20px;
   font-weight: 600;
   color: #262626;
 }
 
-.trend-icon {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  display: block;
+.baro-status {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.trend-icon.up {
+.baro-status.rising {
   color: #389e0d;
 }
-.trend-icon.down {
-  color: #cf1322;
-}
-.trend-icon.steady {
+.baro-status.steady {
   color: #595959;
+}
+.baro-status.falling {
+  color: #cf1322;
 }
 
-.trend-arrow.up {
-  color: #389e0d;
+.tide-status {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.trend-arrow.down {
-  color: #cf1322;
+.tide-status.incoming {
+  color: #096dd9;
 }
-.trend-arrow.steady {
+.tide-status.outgoing {
+  color: #d46b08;
+}
+
+.gust-label {
+  font-size: 13px;
+  font-weight: 600;
   color: #595959;
+  white-space: nowrap;
 }
+
 .compass-badge {
-  font-size: 14px;
-  font-weight: 700;
-  color: #262626;
+  font-size: 13px;
+  font-weight: 600;
+  color: #595959;
   letter-spacing: 0.5px;
+  white-space: nowrap;
 }
+
 @media (min-width: 600px) {
   .weather-header h2 {
     font-size: 22px;
