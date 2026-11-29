@@ -24,7 +24,7 @@ const togglePeriod = (periodNumber: number) => {
   <div class="forecast-page">
     <header class="forecast-header">
       <div class="header-text">
-        <h2>Watershed Forecast V2</h2>
+        <h2>Watershed Forecast</h2>
         <p class="sub-caption">National Weather Service</p>
       </div>
       <button
